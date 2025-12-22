@@ -1,0 +1,15 @@
+{
+    "name": "event-planner-root",
+    "version": "1.0.0",
+    "description": "Root configuration for Heroku deployment",
+    "scripts": {
+        "start": "npm start --prefix backend",
+        "install-backend": "npm install --prefix backend",
+        "heroku-postbuild": "NPM_CONFIG_PRODUCTION=false npm install --prefix frontend && npm run build --prefix frontend"
+    },
+    "engines": {
+        "node": ">=16.0.0"
+    },
+    "author": "",
+    "license": "ISC"
+}
