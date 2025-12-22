@@ -30,6 +30,11 @@ const UserSchema = new mongoose.Schema({
   },
   lastLogin: {
     type: Date
+  },
+  role: {
+    type: String,
+    enum: ['planner', 'vendor'],
+    default: 'planner'
   }
 });
 

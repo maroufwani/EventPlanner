@@ -15,7 +15,7 @@ router.post('/register', [
   validate
 ], async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password, role } = req.body;
 
     // Check if user already exists
     const existingUser = await User.findOne({ email });
@@ -30,7 +30,8 @@ router.post('/register', [
     const user = await User.create({
       name,
       email,
-      password
+      password,
+      role: role || 'planner'
     });
 
     // Generate token
@@ -43,7 +44,8 @@ router.post('/register', [
       user: {
         id: user._id,
         name: user.name,
-        email: user.email
+        email: user.email,
+        role: user.role
       }
     });
   } catch (error) {
@@ -98,7 +100,8 @@ router.post('/login', [
       user: {
         id: user._id,
         name: user.name,
-        email: user.email
+        email: user.email,
+        role: user.role
       }
     });
   } catch (error) {

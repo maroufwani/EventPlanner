@@ -37,6 +37,7 @@ export const AuthProvider = ({ children }) => {
 
   const value = {
     user,
+    token: localStorage.getItem('token'),
     login,
     logout: handleLogout,
     isAuthenticated: !!user,

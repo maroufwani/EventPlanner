@@ -4,7 +4,8 @@ const GuestSchema = new mongoose.Schema({
   event: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Event',
-    required: true
+    required: true,
+    index: true
   },
   name: {
     type: String,

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Planner - Data Flow Diagram</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .mermaid {
+            display: flex;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Event Planner Data Flow Diagram (DFD)</h1>
+    <div class="mermaid">
+        flowchart TD
+            %% External Entities
+            User((User))
+            Vendor((Vendor))
+            EmailService[("Email Service\n(Nodemailer)")]
+
+            %% Frontend
+            subgraph Frontend [React Frontend]
+                UI[User Interface]
+                AuthCtx[Auth Context]
+                Services[API Services]
+                SocketClient[Socket.io Client]
+            end
+
+            %% Backend
+            subgraph Backend [Express Backend]
+                Router[API Router]
+                
+                subgraph Controllers
+                    AuthCtl[Auth Controller]
+                    EventCtl[Event Controller]
+                    BudgetCtl[Budget Controller]
+                    GuestCtl[Guest Controller]
+                    VendorCtl[Vendor Controller]
+                    MsgCtl[Message Controller]
+                    TimelineCtl[Timeline Controller]
+                    SeatingCtl[Seating Controller]
+                end
+
+                middleware[Auth Middleware]
+                SocketServer[Socket.io Server]
+            end
+
+            %% Database
+            subgraph Database [MongoDB]
+                UsersDB[(Users)]
+                EventsDB[(Events)]
+                BudgetsDB[(Budgets)]
+                GuestsDB[(Guests)]
+                VendorsDB[(Vendors)]
+                MsgsDB[(Messages)]
+                TimelineDB[(Milestones)]
+                SeatingDB[(Seating Charts)]
+            end
+
+            %% Data Flows
+            User <-->|Interacts| UI
+            Vendor <-->|Interacts| UI
+            
+            UI <-->|State/Context| AuthCtx
+            UI <-->|API Calls| Services
+            UI <-->|Real-time Events| SocketClient
+
+            AuthCtx -->|Login/Register| Services
+            Services <-->|HTTP Requests| Router
+            SocketClient <-->|WebSocket| SocketServer
+
+            Router -->|Validate| middleware
+            middleware -->|Pass| Controllers
+
+            %% Controller Logic
+            AuthCtl <-->|CRUD| UsersDB
+            EventCtl <-->|CRUD| EventsDB
+            BudgetCtl <-->|CRUD| BudgetsDB
+            GuestCtl <-->|CRUD| GuestsDB
+            VendorCtl <-->|CRUD| VendorsDB
+            MsgCtl <-->|CRUD| MsgsDB
+            TimelineCtl <-->|CRUD| TimelineDB
+            SeatingCtl <-->|CRUD| SeatingDB
+
+            %% Cross-Service Interaction
+            EventCtl -.->|Link| UsersDB
+            BudgetCtl -.->|Link| EventsDB
+            GuestCtl -.->|Link| EventsDB
+            VendorCtl -.->|Link| EventsDB
+            TimelineCtl -.->|Link| EventsDB
+            SeatingCtl -.->|Link| EventsDB
+            MsgCtl -.->|Link| UsersDB
+            MsgCtl -.->|Link| VendorsDB
+
+            %% External Services
+            AuthCtl -.->|Send Emails| EmailService
+            GuestCtl -.->|Send Invites| EmailService
+
+            %% Socket Interactions
+            SocketServer <-->|Broadcast Messages| MsgCtl
+            SocketServer -.->|Notify| UI
+
+    </div>
+</div>
+
+<script>
+    mermaid.initialize({ startOnLoad: true, theme: 'default' });
+</script>
+
+</body>
+</html>

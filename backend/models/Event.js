@@ -4,7 +4,8 @@ const EventSchema = new mongoose.Schema({
   planner: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
-    required: true
+    required: true,
+    index: true
   },
   title: {
     type: String,
@@ -58,7 +59,7 @@ const EventSchema = new mongoose.Schema({
 });
 
 // Update the updatedAt timestamp before saving
-EventSchema.pre('save', function(next) {
+EventSchema.pre('save', function (next) {
   this.updatedAt = Date.now();
   next();
 });

@@ -66,6 +66,12 @@ export const getVendors = async (eventId, params) => {
   return response.data;
 };
 
+// Get all registered vendors (users with role 'vendor')
+export const getRegisteredVendors = async () => {
+  const response = await api.get('/vendors/registered');
+  return response.data;
+};
+
 // Add vendor
 export const addVendor = async (vendorData) => {
   const response = await api.post('/vendors', vendorData);

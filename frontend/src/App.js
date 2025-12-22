@@ -7,6 +7,7 @@ import { AuthProvider } from './context/AuthContext';
 import PrivateRoute from './components/PrivateRoute';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import VendorDashboard from './pages/VendorDashboard';
 import Dashboard from './pages/Dashboard';
 import EventDetails from './pages/EventDetails';
 import GuestList from './pages/GuestList';
@@ -17,6 +18,10 @@ import SeatingChart from './pages/SeatingChart';
 import Layout from './components/Layout';
 import theme from './theme';
 
+import LandingPage from './pages/LandingPage';
+
+// ... imports
+
 function App() {
   return (
     <ThemeProvider theme={theme}>
@@ -25,10 +30,11 @@ function App() {
         <Router>
           <div className="app-container" style={{ minHeight: '100vh', backgroundColor: theme.palette.background.default }}>
             <Routes>
+              <Route path="/" element={<LandingPage />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
               <Route
-                path="/"
+                path="/dashboard"
                 element={
                   <PrivateRoute>
                     <Layout>
@@ -37,6 +43,17 @@ function App() {
                   </PrivateRoute>
                 }
               />
+              <Route
+                path="/vendor-dashboard"
+                element={
+                  <PrivateRoute>
+                    <Layout>
+                      <VendorDashboard />
+                    </Layout>
+                  </PrivateRoute>
+                }
+              />
+              {/* ... other routes ... */}
               <Route
                 path="/events/:id"
                 element={

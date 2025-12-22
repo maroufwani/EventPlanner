@@ -185,8 +185,7 @@ router.post('/event/:eventId/assign', [
     });
 
     await seatingChart.save();
-    seatingChart = await SeatingChart.findById(seatingChart._id)
-      .populate('seatAssignments.guest');
+    await seatingChart.populate('seatAssignments.guest');
 
     res.json({
       success: true,
@@ -272,7 +271,7 @@ router.delete('/event/:eventId/table/:tableId', protect, async (req, res) => {
 
     // Remove table
     seatingChart.tables.id(req.params.tableId).deleteOne();
-    
+
     // Remove all seat assignments for this table
     seatingChart.seatAssignments = seatingChart.seatAssignments.filter(
       assignment => assignment.tableId !== req.params.tableId
@@ -338,9 +337,9 @@ router.post('/event/:eventId/assign-batch', protect, async (req, res) => {
     const currentAssignments = seatingChart.seatAssignments.filter(
       a => a.tableId === tableId
     );
-    
+
     if (currentAssignments.length + guests.length > table.capacity) {
-       return res.status(400).json({
+      return res.status(400).json({
         success: false,
         message: `Not enough seats. Available: ${table.capacity - currentAssignments.length}, Requested: ${guests.length}`
       });
@@ -360,8 +359,9 @@ router.post('/event/:eventId/assign-batch', protect, async (req, res) => {
     });
 
     await seatingChart.save();
-    seatingChart = await SeatingChart.findById(seatingChart._id)
-      .populate('seatAssignments.guest');
+    // Optimization: Don't re-fetch from DB, just populate the document we have
+    // (Mongoose returned document from save() can be populated)
+    await seatingChart.populate('seatAssignments.guest');
 
     res.json({
       success: true,

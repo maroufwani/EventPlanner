@@ -45,7 +45,13 @@ const Login = () => {
       const response = await loginService(formData);
       login(response.user, response.token);
       toast.success('Login successful!');
-      navigate('/');
+
+      // Redirect based on role
+      if (response.user.role === 'vendor') {
+        navigate('/vendor-dashboard');
+      } else {
+        navigate('/dashboard');
+      }
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed. Please try again.');
       toast.error(err.response?.data?.message || 'Login failed');
@@ -61,37 +67,50 @@ const Login = () => {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'linear-gradient(135deg, #6366f1 0%, #ec4899 100%)',
-        p: 2
+        position: 'relative',
+        overflow: 'hidden'
       }}
     >
-      <Container maxWidth="xs">
+      <div className="animated-bg" />
+
+      <Container maxWidth="xs" sx={{ position: 'relative', zIndex: 1 }}>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <Paper
-            elevation={24}
+          <Box
+            className="glass-panel"
             sx={{
-              p: 4,
+              p: 5,
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
               borderRadius: 4,
-              background: 'rgba(255, 255, 255, 0.95)',
-              backdropFilter: 'blur(10px)'
             }}
           >
-            <Typography component="h1" variant="h4" sx={{ mb: 1, fontWeight: 700, color: 'primary.main' }}>
+            <Box
+              sx={{
+                mb: 2,
+                p: 1.5,
+                borderRadius: '50%',
+                background: 'linear-gradient(135deg, #4f46e5 0%, #d946ef 100%)',
+                color: 'white',
+                boxShadow: '0 10px 15px -3px rgba(79, 70, 229, 0.3)'
+              }}
+            >
+              <Lock fontSize="medium" />
+            </Box>
+
+            <Typography component="h1" variant="h4" sx={{ mb: 1, fontWeight: 700 }}>
               Welcome Back
             </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-              Sign in to continue planning your events
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 4 }}>
+              Sign in to continue planning
             </Typography>
 
             {error && (
-              <Alert severity="error" sx={{ width: '100%', mb: 2, borderRadius: 2 }}>
+              <Alert severity="error" sx={{ width: '100%', mb: 3, borderRadius: 2 }}>
                 {error}
               </Alert>
             )}
@@ -102,7 +121,7 @@ const Login = () => {
                 required
                 fullWidth
                 id="email"
-                label="Email Address"
+                label="Email"
                 name="email"
                 autoComplete="email"
                 autoFocus
@@ -111,10 +130,11 @@ const Login = () => {
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
-                      <Email color="action" />
+                      <Email color="action" fontSize="small" />
                     </InputAdornment>
                   ),
                 }}
+                variant="outlined"
               />
               <TextField
                 margin="normal"
@@ -130,7 +150,7 @@ const Login = () => {
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
-                      <Lock color="action" />
+                      <Lock color="action" fontSize="small" />
                     </InputAdornment>
                   ),
                   endAdornment: (
@@ -139,12 +159,14 @@ const Login = () => {
                         aria-label="toggle password visibility"
                         onClick={() => setShowPassword(!showPassword)}
                         edge="end"
+                        size="small"
                       >
-                        {showPassword ? <VisibilityOff /> : <Visibility />}
+                        {showPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
                       </IconButton>
                     </InputAdornment>
                   ),
                 }}
+                variant="outlined"
               />
               <Button
                 type="submit"
@@ -152,19 +174,20 @@ const Login = () => {
                 variant="contained"
                 size="large"
                 disabled={loading}
-                sx={{ mt: 3, mb: 2, py: 1.5, fontSize: '1rem' }}
+                sx={{ mt: 4, mb: 3, py: 1.5 }}
               >
-                {loading ? 'Signing in...' : 'Sign In'}
+                {loading ? 'Please wait...' : 'Sign In'}
               </Button>
               <Box sx={{ textAlign: 'center' }}>
-                <Link to="/register" style={{ textDecoration: 'none' }}>
-                  <Typography variant="body2" color="primary" sx={{ fontWeight: 500 }}>
-                    Don't have an account? Sign Up
-                  </Typography>
-                </Link>
+                <Typography variant="body2" color="text.secondary">
+                  New here?{' '}
+                  <Link to="/register" style={{ textDecoration: 'none', color: '#4f46e5', fontWeight: 600 }}>
+                    Create an account
+                  </Link>
+                </Typography>
               </Box>
             </Box>
-          </Paper>
+          </Box>
         </motion.div>
       </Container>
     </Box>

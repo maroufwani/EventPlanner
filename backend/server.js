@@ -40,7 +40,9 @@ if (process.env.NODE_ENV === 'development') {
 }
 
 // Database Connection
-mongoose.connect(process.env.MONGODB_URI)
+mongoose.connect(process.env.MONGODB_URI, {
+  family: 4 // Force IPv4 to avoid localhost IPv6 delay
+})
   .then(() => console.log('MongoDB Connected Successfully'))
   .catch(err => console.error('MongoDB Connection Error:', err));
 
@@ -52,6 +54,7 @@ const vendorRoutes = require('./routes/vendors');
 const budgetRoutes = require('./routes/budgets');
 const timelineRoutes = require('./routes/timeline');
 const seatingRoutes = require('./routes/seating');
+const messageRoutes = require('./routes/messages');
 
 // API Routes
 app.use('/api/auth', authRoutes);
@@ -61,11 +64,12 @@ app.use('/api/vendors', vendorRoutes);
 app.use('/api/budgets', budgetRoutes);
 app.use('/api/timeline', timelineRoutes);
 app.use('/api/seating', seatingRoutes);
+app.use('/api/messages', messageRoutes);
 
 // Health Check Route
 app.get('/api/health', (req, res) => {
-  res.json({ 
-    status: 'OK', 
+  res.json({
+    status: 'OK',
     message: 'Event Planning API is running',
     timestamp: new Date().toISOString()
   });
